@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Mvc;
-using MyApplication.Wrapper;
+using ReservatioanWebApplication.Wrapper;
 
 namespace Reservatioan.MySharedPresentation.Extentions;
 
