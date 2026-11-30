@@ -4,6 +4,6 @@ namespace ReservatioanWebApplication.Controllers;
 
 [ApiController]
 [Route("[Controller]/[action]")]
-public class CommentController : ControllerBase
+public class ReviewsController : ControllerBase
 {
 }

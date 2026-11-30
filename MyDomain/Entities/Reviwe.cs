@@ -1,6 +1,6 @@
 ﻿namespace ReservatioanWebApplication.Models;
 
-public class Comment
+public class Reviwe
 {
     public int Id { get; set; }
     public int AppointmentId { get; set; }
