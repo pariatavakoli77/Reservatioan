@@ -1,0 +1,205 @@
+﻿# Appointment Management — مدیریت نوبت‌ها
+
+## 1. مسئولیت اصلی (Responsibility)
+
+مدیریت چرخه عمر نوبت‌ها از زمان ایجاد نوبت خالی توسط پزشک تا رزرو، تأیید، رد، لغو، انقضا و ثبت ویزیت.
+
+این Context مسئول اجرای قوانین اصلی کسب‌وکار مربوط به زمان‌بندی و رزرو نوبت‌هاست.
+
+## 2. زبان مشترک (Ubiquitous Language)
+
+| Appointment           | نوبت |
+| Available Appointment | نوبت خالی و قابل رزرو |
+| Reservation           | رزرو نوبت |
+| Reserved              | رزرو موقت یا در انتظار تأیید پزشک |
+| Confirmed             | نوبت تأییدشده |
+| Rejected              | نوبت ردشده |
+| Expired               | نوبت منقضی‌شده |
+| Cancelled             | نوبت لغوشده |
+| Visited               | نوبت ویزیت‌شده |
+| Time Slot             | بازه زمانی نوبت |
+| Overlapping Appointment | نوبت هم‌پوشان |
+| Reservation Deadline  | مهلت تأیید رزرو |
+| Cancellation Deadline | مهلت مجاز لغو |
+
+## 3. مسئولیت‌ها (Responsibilities)
+
+- ایجاد نوبت‌های خالی توسط پزشک
+- نمایش نوبت‌های خالی و قابل رزرو
+- بررسی معتبر بودن زمان نوبت
+- جلوگیری از ثبت نوبت‌های گذشته و هم‌پوشان
+- رزرو نوبت توسط بیمار
+- جلوگیری از رزرو هم‌زمان یک نوبت توسط چند بیمار
+- جلوگیری از داشتن دو نوبت هم‌زمان توسط یک بیمار
+- مدیریت تأیید یا رد نوبت توسط پزشک
+- مدیریت انقضای خودکار رزروهای تأییدنشده
+- مدیریت لغو نوبت توسط بیمار یا پزشک
+- پیشنهاد اولین نوبت خالی بعدی همان پزشک
+- تغییر وضعیت نوبت به Visited
+- مدیریت فایل‌های پیوست مربوط به نوبت
+
+## 4. Entities
+
+### Appointment (نوبت)
+
+
+| Id         | شناسه نوبت |
+| DoctorId   | شناسه پزشک |
+| PatientId  | شناسه بیمار (Nullable برای نوبت خالی) |
+| Date       | تاریخ نوبت |
+| StartTime  | ساعت شروع |
+| EndTime    | ساعت پایان |
+| Status     | وضعیت نوبت |
+| PatientDescription | توضیحات بیمار درباره مشکل یا بیماری |
+| ReservedAt | زمان رزرو |
+| RowVersion | کنترل Concurrency (در صورت استفاده) |
+
+### AppointmentFile (فایل پیوست نوبت)
+
+
+| Id            | شناسه فایل |
+| AppointmentId | شناسه نوبت |
+| FileName      | نام فایل |
+| FilePath      | مسیر ذخیره فایل |
+| FileType      | نوع فایل (CT، MRI و...) |
+
+## 5. Aggregate و Aggregate Root
+
+### Aggregate: Appointment
+
+Aggregate Root: Appointment
+
+Appointment مسئول حفظ سازگاری اطلاعات و اجرای قوانین مربوط به یک نوبت است.
+AppointmentFile می‌تواند به‌عنوان بخشی از این Aggregate در نظر گرفته شود؛ زیرا فایل‌ها متعلق به یک نوبت مشخص هستند.
+
+قواعد مهم:
+- تغییر وضعیت نوبت باید از طریق Appointment انجام شود.
+- بیمار نمی‌تواند مستقیماً وضعیت نوبت را تغییر دهد.
+- اضافه کردن یا حذف فایل پیوست باید با بررسی دسترسی و وضعیت نوبت انجام شود.
+- تغییرات وضعیت باید معتبر و مطابق چرخه عمر نوبت باشند.
+
+## 6. Value Objects پیشنهادی
+
+| AppointmentTime   | نگهداری و اعتبارسنجی بازه شروع و پایان نوبت |
+| AppointmentPeriod | نمایش بازه زمانی نوبت برای بررسی تداخل |
+| AppointmentCancellationReason | دلیل لغو نوبت (در صورت نیاز) |
+
+نکته: این موارد پیشنهاد مدل‌سازی هستند و لزوماً نباید از همان ابتدا همگی پیاده‌سازی شوند.
+
+## 7. Business Rules
+
+1. پزشک فقط می‌تواند نوبت‌های دو هفته آینده را ثبت کند.
+2. پزشک نمی‌تواند نوبت گذشته ثبت کند.
+3. پزشک نمی‌تواند نوبت هم‌پوشان ثبت کند.
+4. بیمار نمی‌تواند نوبت گذشته انتخاب کند.
+5. بیمار نمی‌تواند در یک بازه زمانی دو نوبت داشته باشد.
+6. به‌محض رزرو، وضعیت نوبت به Reserved تغییر می‌کند.
+7. فقط یک بیمار می‌تواند یک نوبت را رزرو کند.
+8. پزشک باید ظرف ?? ساعت نوبت رزروشده را تأیید یا رد کند.
+9. در صورت تأیید نشدن در مهلت مقرر، نوبت Expired می‌شود.
+10. رزرو فقط برای نوبت‌هایی مجاز است که بیش از ?? ساعت تا زمان برگزاری آن‌ها باقی مانده باشد.
+11. بیمار تا ?? ساعت قبل از نوبت امکان لغو دارد.
+12. پزشک تا ?? ساعت قبل از نوبت امکان لغو دارد.
+13. پس از لغو، اولین نوبت خالی بعدی همان پزشک باید پیشنهاد شود.
+14. فقط نوبت‌های برگزارشده می‌توانند به Visited تغییر وضعیت دهند.
+15. وضعیت نوبت باید مطابق انتقال‌های مجاز تغییر کند.
+
+## 8. Appointment Lifecycle
+
+```text
+Available
+    |
+    v
+ Reserved
+   / | \
+  /  |  \
+ v   v   v
+Confirmed Rejected Expired
+   |
+   v
+Visited
+
+Reserved / Confirmed
+       |
+       v
+   Cancelled
+```
+
+وضعیت‌های Cancelled بهتر است بر اساس عامل لغو مشخص شوند:
+
+- CancelledByPatient
+- CancelledByDoctor
+
+توجه: انتقال از Reserved به Confirmed یا Rejected و انتقال به Expired باید بر اساس قوانین کسب‌وکار کنترل شود. لغو نیز فقط در بازه زمانی مجاز انجام می‌شود.
+
+## 9. Commands
+
+عملیات‌هایی که وضعیت سیستم را تغییر می‌دهند:
+
+- CreateAvailableAppointment
+- ReserveAppointment
+- ConfirmAppointment
+- RejectAppointment
+- ExpireAppointment
+- CancelAppointmentByPatient
+- CancelAppointmentByDoctor
+- MarkAppointmentAsVisited
+- UploadAppointmentFile
+- RemoveAppointmentFile
+
+## 10. Queries
+
+عملیات‌هایی که فقط اطلاعات را می‌خوانند:
+
+- GetAvailableAppointments
+- GetAppointmentById
+- GetDoctorAppointments
+- GetPatientAppointments
+- GetNextAvailableAppointment
+- CheckPatientAppointmentOverlap
+
+## 11. Domain Events
+
+رویدادهایی که پس از وقوع یک اتفاق مهم منتشر می‌شوند:
+
+- AppointmentCreated
+- AppointmentReserved
+- AppointmentConfirmed
+- AppointmentRejected
+- AppointmentExpired
+- AppointmentCancelled
+- AppointmentVisited
+- AppointmentFileUploaded
+
+این رویدادها می‌توانند برای ارتباط با سایر Bounded Contextها استفاده شوند.
+
+## 12. ارتباط با سایر Bounded Contextها
+
+
+| Doctor Management       | دریافت اطلاعات پزشک | DoctorId و اطلاعات موردنیاز پزشک |
+| Patient Management      | دریافت اطلاعات بیمار | PatientId و اطلاعات موردنیاز بیمار |
+| Payment Management      | درخواست پرداخت و بازپرداخت | Payment Request و Payment Result |
+| Notification Management | انتشار رویداد | رزرو، تأیید، رد، لغو و انقضا |
+| Review Management       | انتشار رویداد | AppointmentVisited |
+
+## 13. خارج از محدوده این Context
+
+موارد زیر متعلق به Contextهای دیگر هستند:
+
+- مدیریت اطلاعات ورود و رمز عبور → Identity & Access Management
+- مدیریت پروفایل و اطلاعات تخصصی پزشک → Doctor Management
+- مدیریت اطلاعات شخصی بیمار → Patient Management
+- ثبت تراکنش و محاسبه بازپرداخت → Payment Management
+- ثبت و مدیریت نظرات → Review Management
+- ارسال پیامک و ایمیل → Notification Management
+
+## 14. نکات طراحی
+
+- Appointment فقط شناسه پزشک و بیمار را نگهداری می‌کند؛ مالکیت اطلاعات پروفایل آن‌ها با Contextهای مربوطه است.
+- پرداخت و وضعیت نوبت دو مفهوم مستقل هستند.
+- Appointment مسئول تصمیم‌گیری درباره مجاز بودن لغو است؛ Payment مسئول اجرای بازپرداخت است.
+- کنترل رزرو هم‌زمان باید در سطح دیتابیس و با مکانیزم Concurrency تضمین شود، نه فقط با یک بررسی ساده در کد.
+- عملیات زمان‌دار مانند ExpireAppointment به یک مکانیزم زمان‌بندی یا Background Job نیاز دارد.
+
+
+

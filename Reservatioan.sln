@@ -7,6 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ReservatioanWebApplication"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 	ProjectSection(SolutionItems) = preProject
+		BoundedContext.txt = BoundedContext.txt
 		DomainSpecification.txt = DomainSpecification.txt
 	EndProjectSection
 EndProject
@@ -41,6 +42,8 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Identity", "Identity", "{223710F1-9ABE-45E2-8C74-219957F521BF}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Notification", "Notification", "{9CE02616-BE19-487D-A3D6-9F03E40172A1}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Diagrams", "Diagrams", "{F9434A36-BD9F-4087-9515-865760228896}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -97,6 +100,7 @@ Global
 		{FB7BA442-DEBA-4057-BEF4-82CFAF048EE9} = {0632BE81-BD9E-4854-A745-7C00FFF19EFC}
 		{223710F1-9ABE-45E2-8C74-219957F521BF} = {DF5E7AA4-3177-443C-8160-FFB7E246E55E}
 		{9CE02616-BE19-487D-A3D6-9F03E40172A1} = {DF5E7AA4-3177-443C-8160-FFB7E246E55E}
+		{F9434A36-BD9F-4087-9515-865760228896} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {957D02BC-04D5-47CD-BC12-5AB36D98D6A6}

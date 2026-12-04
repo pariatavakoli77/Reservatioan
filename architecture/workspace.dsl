@@ -1,150 +1,97 @@
 
-workspace "Reservation Architecture" "C4 Model for Reservation Doctor Appointment Platform" {
+workspace "Reservation Architecture" "C4 architecture model for a doctor appointment booking platform." {
 
     model {
-        patient = person "Patient" "A patient who searches for doctors and books appointments."
-        doctor = person "Doctor" "A doctor who manages availability and appointments."
-        admin = person "Admin" "An administrator who manages users and verifies doctors."
 
-        smsProvider = softwareSystem "SMS Provider" "Sends OTP codes and notification messages." {
+        patient = person "Patient" "Searches for doctors, books appointments and submits reviews."
+        doctor = person "Doctor" "Manages professional information, working schedule and appointment requests."
+        admin = person "Admin" "Manages users and verifies doctor qualifications."
+
+        smsProvider = softwareSystem "SMS Provider" "External service for sending OTP codes and notification messages." {
             tags "External"
         }
 
-        paymentGateway = softwareSystem "Payment Gateway" "Processes online payments." {
+        paymentGateway = softwareSystem "Payment Gateway" "External service for processing online payments." {
             tags "External"
         }
 
-        reservation = softwareSystem "Reservation" "A platform for managing doctor appointments." {
+        reservation = softwareSystem "Reservation" "A platform that connects patients with doctors and manages appointment booking." {
 
             webApp = container "Web Application" "Provides the user interface for patients, doctors and administrators." "Next.js" {
                 tags "Frontend"
             }
 
-            backend = container "Backend API" "Provides business logic and REST API endpoints." "ASP.NET Core Web API" {
+            backend = container "Backend API" "Provides REST API endpoints and coordinates the platform's business capabilities." "ASP.NET Core Web API" {
 
-                authController = component "Auth Controller" "Handles authentication and registration requests." "ASP.NET Core"
+                identityManagement = component "Identity and Access Management" "Manages user identity, OTP authentication, account registration and access control." "ASP.NET Core"
 
-                patientController = component "Patient Controller" "Handles patient-related HTTP requests." "ASP.NET Core"
+                patientManagement = component "Patient Management" "Manages patient profiles and patient-specific information." "ASP.NET Core"
 
-                doctorController = component "Doctor Controller" "Handles doctor-related HTTP requests." "ASP.NET Core"
+                doctorManagement = component "Doctor Management" "Manages doctor profiles, qualifications, specialties and working schedules." "ASP.NET Core"
 
-                appointmentController = component "Appointment Controller" "Handles appointment-related HTTP requests." "ASP.NET Core"
+                appointmentManagement = component "Appointment Management" "Manages appointment availability, temporary reservations, booking, approval, rejection and cancellation." "ASP.NET Core"
 
-                paymentController = component "Payment Controller" "Handles payment-related HTTP requests." "ASP.NET Core"
+                paymentManagement = component "Payment Management" "Coordinates payment requests and tracks transaction results." "ASP.NET Core"
 
-                reviewController = component "Review Controller" "Handles reviews and ratings HTTP requests." "ASP.NET Core"
+                reviewManagement = component "Review Management" "Manages patient reviews and ratings after completed appointments." "ASP.NET Core"
 
-                adminController = component "Admin Controller" "Handles administrative HTTP requests." "ASP.NET Core"
-
-                authService = component "Auth Service" "Implements authentication, OTP verification and registration workflows." "Application"
-
-                patientService = component "Patient Service" "Implements patient-related use cases." "Application"
-
-                doctorService = component "Doctor Service" "Implements doctor-related use cases and verification workflows." "Application"
-
-                appointmentService = component "Appointment Service" "Implements appointment booking, cancellation and approval rules." "Application"
-
-                paymentService = component "Payment Service" "Coordinates payment operations." "Application"
-
-                reviewService = component "Review Service" "Implements review and rating use cases." "Application"
-
-                adminService = component "Admin Service" "Implements administrative use cases." "Application"
-
-                applicationContracts = component "Application Contracts" "Defines repository and external service interfaces used by application services." "Application"
-
-                domainModel = component "Domain Model" "Contains entities, value objects, enums and core business rules." "Domain"
-
-                userRepository = component "User Repository" "Persists and retrieves user data." "Infrastructure"
-
-                patientRepository = component "Patient Repository" "Persists and retrieves patient data." "Infrastructure"
-
-                doctorRepository = component "Doctor Repository" "Persists and retrieves doctor data." "Infrastructure"
-
-                appointmentRepository = component "Appointment Repository" "Persists and retrieves appointment data." "Infrastructure"
-
-                paymentRepository = component "Payment Repository" "Persists and retrieves payment data." "Infrastructure"
-
-                reviewRepository = component "Review Repository" "Persists and retrieves review data." "Infrastructure"
-
-                otpAdapter = component "OTP Adapter" "Sends OTP messages through the SMS provider." "Infrastructure"
-
-                tokenProvider = component "Token Provider" "Creates and validates authentication tokens." "Infrastructure"
-
-                registrationTicketStore = component "Registration Ticket Store" "Stores and validates temporary registration tickets." "Infrastructure"
-
-                paymentGatewayAdapter = component "Payment Gateway Adapter" "Communicates with the external payment gateway." "Infrastructure"
-
-                notificationService = component "Notification Service" "Sends appointment-related notifications." "Infrastructure"
+                notificationManagement = component "Notification Management" "Coordinates OTP, booking confirmation and other notification messages." "ASP.NET Core"
             }
 
-            database = container "Reservation Database" "Stores users, doctors, patients, appointments, payments and reviews." "SQL Server" {
+            database = container "Reservation Database" "Stores accounts, patient and doctor profiles, schedules, appointments, payments and reviews." "SQL Server" {
                 tags "Database"
             }
         }
 
-        patient -> reservation "Uses"
-        doctor -> reservation "Uses"
-        admin -> reservation "Uses"
+        patient -> webApp "Searches for doctors, books appointments and submits reviews"
+        doctor -> webApp "Manages profile, working schedule and appointment requests"
+        admin -> webApp "Manages users and verifies doctor qualifications"
 
-        patient -> webApp "Uses"
-        doctor -> webApp "Uses"
-        admin -> webApp "Uses"
-
-        webApp -> backend "Sends HTTP requests using REST/JSON"
+        webApp -> backend "Sends API requests using HTTPS and REST/JSON"
         backend -> database "Reads from and writes to" "Entity Framework Core"
-        backend -> smsProvider "Uses"
-        backend -> paymentGateway "Uses"
 
-        authController -> authService "Calls"
-        patientController -> patientService "Calls"
-        doctorController -> doctorService "Calls"
-        appointmentController -> appointmentService "Calls"
-        paymentController -> paymentService "Calls"
-        reviewController -> reviewService "Calls"
-        adminController -> adminService "Calls"
+        identityManagement -> database "Reads and writes account data"
+        identityManagement -> notificationManagement "Requests OTP delivery"
 
-        authService -> applicationContracts "Uses"
-        patientService -> applicationContracts "Uses"
-        doctorService -> applicationContracts "Uses"
-        appointmentService -> applicationContracts "Uses"
-        paymentService -> applicationContracts "Uses"
-        reviewService -> applicationContracts "Uses"
-        adminService -> applicationContracts "Uses"
+        patientManagement -> database "Reads and writes patient data"
 
-        authService -> domainModel "Uses"
-        patientService -> domainModel "Uses"
-        doctorService -> domainModel "Uses"
-        appointmentService -> domainModel "Uses"
-        paymentService -> domainModel "Uses"
-        reviewService -> domainModel "Uses"
-        adminService -> domainModel "Uses"
+        doctorManagement -> database "Reads and writes doctor profiles and schedules"
 
-        userRepository -> applicationContracts "Implements repository contracts"
-        patientRepository -> applicationContracts "Implements repository contracts"
-        doctorRepository -> applicationContracts "Implements repository contracts"
-        appointmentRepository -> applicationContracts "Implements repository contracts"
-        paymentRepository -> applicationContracts "Implements repository contracts"
-        reviewRepository -> applicationContracts "Implements repository contracts"
+        appointmentManagement -> database "Reads and writes appointment data"
+        appointmentManagement -> doctorManagement "Retrieves doctor profiles and working schedules"
+        appointmentManagement -> paymentManagement "Initiates payment for an appointment"
+        appointmentManagement -> notificationManagement "Requests appointment notifications"
 
-        otpAdapter -> applicationContracts "Implements OTP service contract"
-        tokenProvider -> applicationContracts "Implements token service contract"
-        registrationTicketStore -> applicationContracts "Implements registration ticket contract"
-        paymentGatewayAdapter -> applicationContracts "Implements payment gateway contract"
-        notificationService -> applicationContracts "Implements notification contract"
+        paymentManagement -> database "Reads and writes payment records"
+        paymentManagement -> paymentGateway "Processes payment transactions"
 
-        userRepository -> database "Reads and writes user data"
-        patientRepository -> database "Reads and writes patient data"
-        doctorRepository -> database "Reads and writes doctor data"
-        appointmentRepository -> database "Reads and writes appointment data"
-        paymentRepository -> database "Reads and writes payment data"
-        reviewRepository -> database "Reads and writes review data"
+        reviewManagement -> database "Reads and writes reviews and ratings"
+        reviewManagement -> appointmentManagement "Checks appointment completion and review eligibility"
 
-        otpAdapter -> smsProvider "Sends OTP messages"
-        notificationService -> smsProvider "Sends notification messages"
-        paymentGatewayAdapter -> paymentGateway "Processes payments"
+        notificationManagement -> smsProvider "Sends OTP and notification messages"
+
+        deploymentEnvironment "Production" {
+            deploymentNode "Cloud Environment" "Production hosting environment" "Cloud Provider" {
+
+                deploymentNode "Application Server" "Hosts the application containers" "Linux Server" {
+                    containerInstance webApp
+                    containerInstance backend
+                }
+
+                deploymentNode "Database Server" "Hosts the application database" "Database Server" {
+                    containerInstance database
+                }
+            }
+
+            deploymentNode "External Services" "Third-party services outside Reservation infrastructure" "External Infrastructure" {
+                softwareSystemInstance paymentGateway
+                softwareSystemInstance smsProvider
+            }
+        }
     }
 
     views {
+
         systemContext reservation "SystemContext" {
             include *
             autoLayout lr
@@ -156,6 +103,11 @@ workspace "Reservation Architecture" "C4 Model for Reservation Doctor Appointmen
         }
 
         component backend "BackendComponents" {
+            include *
+            autoLayout lr
+        }
+
+        deployment reservation "Production" {
             include *
             autoLayout lr
         }
