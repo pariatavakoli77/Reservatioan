@@ -27,6 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\AppointmentManagement.Infrastucture\AppointmentManagement.Infrastructure.csproj" />
     <ProjectReference Include="..\MyApplication\MyApplication.csproj" />
     <ProjectReference Include="..\MyInfrastructure\MyInfrastructure.csproj" />
     <ProjectReference Include="..\Reservatioan.MySharedPresentation\Reservatioan.MySharedPresentation.csproj" />

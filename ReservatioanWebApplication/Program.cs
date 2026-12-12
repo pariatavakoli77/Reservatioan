@@ -1,13 +1,15 @@
+using AppointmentManagement.Infrastructure.DependencyInjection;
+using AppointmentManagement.Infrastructure.Persistence;
 using Asp.Versioning;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using MyApplication ;
 using MyInfrastructure;
+using Reservatioan.MySharedPresentation.PresentationLayerExtentions;
 using ReservatioanWebApplication.Data;
 using ReservatioanWebApplication.MyApplication.Interfaces;
 using ReservatioanWebApplication.MyInfrastructure.Services;
-using Reservatioan.MySharedPresentation.PresentationLayerExtentions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +24,10 @@ builder.Services
     .AddVersioning()
     .AddInfrastructure(connectionString)
     .AddCors();
-    
+
+
+builder.Services.AddAppointmentInfrastructure(
+    builder.Configuration);
 
 //builder.Services.AddCors();
 builder.Services.AddCorsPolicy(MyAllowSpecificOrigins);
