@@ -1,6 +1,6 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
-using ReservatioanWebApplication.MyDomain.Entities;
+using DoctorManagement.Domain.Entities;
 
 namespace ReservatioanWebApplication.MyInfrastructure.Persistence.Contexts;
 

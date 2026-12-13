@@ -1,5 +1,5 @@
 ﻿using ReservatioanWebApplication.MyApplication.Contracts;
-using ReservatioanWebApplication.MyDomain.Entities;
+using DoctorManagement.Domain.Entities;
 
 namespace ReservatioanWebApplication.MyApplication.Interfaces;
 

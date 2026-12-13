@@ -1,15 +1,11 @@
 using AppointmentManagement.Infrastructure.DependencyInjection;
-using AppointmentManagement.Infrastructure.Persistence;
-using Asp.Versioning;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
 using MyApplication ;
 using MyInfrastructure;
 using Reservatioan.MySharedPresentation.PresentationLayerExtentions;
-using ReservatioanWebApplication.Data;
-using ReservatioanWebApplication.MyApplication.Interfaces;
-using ReservatioanWebApplication.MyInfrastructure.Services;
+using DoctorManagement.Infrastructure.DependencyInjection;
+
+using IdentityAccessManagement.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,9 +24,15 @@ builder.Services
 
 builder.Services.AddAppointmentInfrastructure(
     builder.Configuration);
+builder.Services.AddDoctorManagementInfrastructure(
+    builder.Configuration.GetConnectionString("DefaultConnection")!
+);
 
 //builder.Services.AddCors();
 builder.Services.AddCorsPolicy(MyAllowSpecificOrigins);
+
+builder.Services.AddIdentityAccessInfrastructure(
+    builder.Configuration.GetConnectionString("DefaultConnection")!);
 
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

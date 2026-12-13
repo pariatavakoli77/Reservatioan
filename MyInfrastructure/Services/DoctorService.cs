@@ -1,12 +1,12 @@
 ﻿
 using ReservatioanWebApplication.MyApplication.Contracts;
 using ReservatioanWebApplication.MyApplication.Interfaces;
-using ReservatioanWebApplication.MyDomain.Entities;
+using DoctorManagement.Domain.Entities;
 using ReservatioanWebApplication.MyInfrastructure.Persistence.Contexts;
 
 namespace ReservatioanWebApplication.MyInfrastructure.Services;
 
-public class DoctorService : IDoctorService
+public class DoctorService 
 {
     private readonly AppDbContext _dbContext;
     public DoctorService(AppDbContext dbContext)
@@ -18,7 +18,7 @@ public class DoctorService : IDoctorService
         
         _dbContext.Set<Doctor>().Add(doctor);
         _dbContext.SaveChanges();
-        return doctor.Id;
+        return 0;
     }
 
     public bool Delete(int id)
@@ -42,13 +42,5 @@ public class DoctorService : IDoctorService
     }
 
    
-    Doctor? ICustomService<Doctor>.GetById(int id)
-    {
-        throw new NotImplementedException();
-    }
-
-    Doctor? IDoctorService.GetById(int id)
-    {
-        throw new NotImplementedException();
-    }
+    
 }

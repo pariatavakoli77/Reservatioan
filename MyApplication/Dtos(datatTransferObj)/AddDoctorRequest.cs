@@ -1,4 +1,4 @@
-﻿using ReservatioanWebApplication.MyDomain.Enums;
+﻿using DoctorManagement.Domain.Enums;
 
 namespace ReservatioanWebApplication.Dtos_datatTransferObj_;
 
@@ -16,7 +16,7 @@ public class AddDoctorRequest
     public List<DayOfWeek> WorkDays { get; set; }
     public TimeOnly StartWorkTime { get; set; }
     public TimeOnly EndWorkTime { get; set; }
-    public DoctorSlotDurationMinutes SlotDuration { get; set; }
+    public AppointmentDuration SlotDuration { get; set; }
 
     public decimal ConsultationFee { get; set; }
 

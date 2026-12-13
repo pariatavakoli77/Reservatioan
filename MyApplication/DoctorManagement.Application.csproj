@@ -11,7 +11,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MyDomain\MyDomain.csproj" />
+    <ProjectReference Include="..\DoctorManagement.Domain\DoctorManagement.Domain.csproj" />
   </ItemGroup>
+
+	<ItemGroup>
+		<Compile Remove="Interfaces/IDoctorService.cs" />
+	</ItemGroup>
 
 </Project>

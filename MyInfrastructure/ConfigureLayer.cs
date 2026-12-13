@@ -1,9 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using ReservatioanWebApplication.MyApplication.Interfaces;
 using ReservatioanWebApplication.MyInfrastructure.Persistence.Contexts;
-using ReservatioanWebApplication.MyInfrastructure.Services;
 
 namespace MyInfrastructure;
 
@@ -16,7 +14,6 @@ public static class ConfigureLayer
         services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(connectionString));
 
-        services.AddScoped<IDoctorService, DoctorService>();
 
         // Register Health Checks services
         services.AddHealthChecks()
