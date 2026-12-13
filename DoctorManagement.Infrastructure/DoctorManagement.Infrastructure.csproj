@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFramework>net8.0</TargetFramework>
@@ -22,7 +22,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\MyApplication\DoctorManagement.Application.csproj" />
+		<ProjectReference Include="..\DoctorManagement.Application\DoctorManagement.Application.csproj" />
 		<ProjectReference Include="..\DoctorManagement.Domain\DoctorManagement.Domain.csproj" />
 		<ProjectReference Include="..\IdentityAccessManagement.Application\IdentityAccessManagement.Application.csproj" />
 	</ItemGroup>

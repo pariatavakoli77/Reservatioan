@@ -1,7 +1,6 @@
 using AppointmentManagement.Infrastructure.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
-using MyApplication ;
-using MyInfrastructure;
+using DoctorManagement.Application;
 using Reservatioan.MySharedPresentation.PresentationLayerExtentions;
 using DoctorManagement.Infrastructure.DependencyInjection;
 
@@ -18,15 +17,11 @@ string connectionString = builder.Configuration.GetConnectionString("DefaultConn
 builder.Services
     .AddApplication()
     .AddVersioning()
-    .AddInfrastructure(connectionString)
     .AddCors();
 
-
-builder.Services.AddAppointmentInfrastructure(
-    builder.Configuration);
-builder.Services.AddDoctorManagementInfrastructure(
-    builder.Configuration.GetConnectionString("DefaultConnection")!
-);
+builder.Services.AddAppointmentInfrastructure(builder.Configuration);
+builder.Services.AddDoctorManagementInfrastructure(connectionString);
+builder.Services.AddIdentityAccessInfrastructure(connectionString);
 
 //builder.Services.AddCors();
 builder.Services.AddCorsPolicy(MyAllowSpecificOrigins);

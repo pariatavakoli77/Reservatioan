@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -30,8 +30,8 @@
   <ItemGroup>
     <ProjectReference Include="..\AppointmentManagement.Infrastucture\AppointmentManagement.Infrastructure.csproj" />
     <ProjectReference Include="..\IdentityAccessManagement.Infrastructure\IdentityAccessManagement.Infrastructure.csproj" />
-    <ProjectReference Include="..\MyApplication\DoctorManagement.Application.csproj" />
-    <ProjectReference Include="..\MyInfrastructure\DoctorManagement.Infrastructure.csproj" />
+    <ProjectReference Include="..\DoctorManagement.Application\DoctorManagement.Application.csproj" />
+    <ProjectReference Include="..\DoctorManagement.Infrastructure\DoctorManagement.Infrastructure.csproj" />
     <ProjectReference Include="..\Reservatioan.MySharedPresentation\Reservatioan.MySharedPresentation.csproj" />
   </ItemGroup>
 
