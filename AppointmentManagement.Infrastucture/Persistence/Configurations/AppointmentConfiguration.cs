@@ -1,21 +1,18 @@
-﻿using AppointmentManagement.Domain.Entities;
+﻿
+using AppointmentManagement.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AppointmentManagement.Infrastucture.Persistence.Configurations;
-
+namespace AppointmentManagement.Infrastructure.Persistence.Configurations;
 public class AppointmentConfiguration
     : IEntityTypeConfiguration<Appointment>
 {
     public void Configure(EntityTypeBuilder<Appointment> builder)
     {
-        // Table
         builder.ToTable("Appointments");
 
-        // Primary Key
         builder.HasKey(x => x.Id);
 
-        // Properties
         builder.Property(x => x.DoctorId)
             .IsRequired();
 
@@ -37,18 +34,21 @@ public class AppointmentConfiguration
             .HasConversion<int>()
             .IsRequired();
 
+        // Optimistic Concurrency
+        builder.Property<byte[]>("RowVersion")
+            .IsRowVersion();
+
         // Reservations relationship
         builder.HasMany(x => x.Reservations)
             .WithOne()
             .HasForeignKey(x => x.AppointmentId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Backing field
         builder.Navigation(x => x.Reservations)
             .HasField("_reservations")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
-        // Ignore calculated properties
+        // Calculated properties
         builder.Ignore(x => x.ActiveReservation);
         builder.Ignore(x => x.CurrentPrice);
     }

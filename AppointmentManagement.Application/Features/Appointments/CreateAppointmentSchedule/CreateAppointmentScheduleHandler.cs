@@ -1,9 +1,8 @@
-﻿
-using AppointmentManagement.Application.Abstractions.Persistence;
+﻿using AppointmentManagement.Application.Abstractions.Persistence;
 using AppointmentManagement.Domain.Entities;
 using AppointmentManagement.Domain.Enums;
 
-namespace AppointmentManagement.Application.Features.Appointments.Commands.CreateAppointmentSchedule;
+namespace AppointmentManagement.Application.Features.Appointments.CreateAppointmentSchedule;
 
 public class CreateAppointmentScheduleHandler
 {

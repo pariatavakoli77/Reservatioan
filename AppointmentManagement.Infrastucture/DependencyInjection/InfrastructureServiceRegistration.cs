@@ -1,6 +1,6 @@
 ﻿
 using AppointmentManagement.Application.Abstractions.Persistence;
-using AppointmentManagement.Application.Features.Appointments.Commands.CreateAppointmentSchedule;
+using AppointmentManagement.Application.Features.Appointments.CreateAppointmentSchedule;
 using AppointmentManagement.Infrastructure.Persistence;
 using AppointmentManagement.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -32,7 +32,7 @@ public static class InfrastructureServiceRegistration
 
         services.AddScoped<CreateAppointmentScheduleHandler>();
 
-        services.AddSingleton<TimeProvider>(TimeProvider.System);
+        services.AddSingleton(TimeProvider.System);
 
         return services;
     }

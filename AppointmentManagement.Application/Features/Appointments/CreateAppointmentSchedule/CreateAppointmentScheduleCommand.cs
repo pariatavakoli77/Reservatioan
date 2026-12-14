@@ -1,6 +1,6 @@
 ﻿using AppointmentManagement.Domain.Enums;
 
-namespace AppointmentManagement.Application.Features.Appointments.Commands.CreateAppointmentSchedule;
+namespace AppointmentManagement.Application.Features.Appointments.CreateAppointmentSchedule;
 
 public class CreateAppointmentScheduleCommand
 {

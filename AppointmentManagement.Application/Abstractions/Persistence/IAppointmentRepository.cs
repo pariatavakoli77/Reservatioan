@@ -14,4 +14,18 @@ public interface IAppointmentRepository
     Task AddRangeAsync(
         IReadOnlyCollection<Appointment> appointments,
         CancellationToken cancellationToken);
+
+    Task<Appointment?> GetByIdWithReservationsAsync(
+        Guid appointmentId,
+        CancellationToken cancellationToken);
+
+    Task<bool> HasActiveReservationOverlapAsync(
+        Guid patientId,
+        DateTimeOffset startsAtUtc,
+        DateTimeOffset endsAtUtc,
+        Guid excludedAppointmentId,
+        CancellationToken cancellationToken);
+
+    Task SaveChangesAsync(
+        CancellationToken cancellationToken);
 }

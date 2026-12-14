@@ -3,6 +3,7 @@ using AppointmentManagement.Application.Abstractions.Persistence;
 using AppointmentManagement.Domain.Entities;
 using AppointmentManagement.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using AppointmentManagement.Application.Common.Exceptions;
 
 namespace AppointmentManagement.Infrastructure.Repositories;
 
@@ -40,4 +41,54 @@ public class AppointmentRepository : IAppointmentRepository
 
         await _context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<Appointment?> GetByIdWithReservationsAsync(
+        Guid appointmentId,
+        CancellationToken cancellationToken)
+    {
+        return await _context.Appointments
+            .Include(x => x.Reservations)
+            .FirstOrDefaultAsync(
+                x => x.Id == appointmentId,
+                cancellationToken);
+    }
+
+    public async Task<bool> HasActiveReservationOverlapAsync(
+        Guid patientId,
+        DateTimeOffset startsAtUtc,
+        DateTimeOffset endsAtUtc,
+        Guid excludedAppointmentId,
+        CancellationToken cancellationToken)
+    {
+        return await _context.Appointments
+            .AnyAsync(
+                appointment =>
+                    appointment.Id != excludedAppointmentId &&
+                    appointment.StartsAtUtc < endsAtUtc &&
+                    appointment.EndsAtUtc > startsAtUtc &&
+                    appointment.Reservations.Any(reservation =>
+                        reservation.PatientId == patientId &&
+                        (
+                            reservation.Status == ReservationStatus.PendingDoctorApproval ||
+                            reservation.Status == ReservationStatus.Confirmed
+                        )),
+                cancellationToken);
+    }
+
+
+
+    public async Task SaveChangesAsync(
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new AppointmentConcurrencyException();
+        }
+    }
+
+
 }
