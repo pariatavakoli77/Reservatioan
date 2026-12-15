@@ -10,12 +10,4 @@
 		<ProjectReference Include="..\AppointmentManagement.Domain\AppointmentManagement.Domain.csproj" />
 	</ItemGroup>
 
-	<ItemGroup>
-	  <Folder Include="Features\Appointments\CancelReservation\" />
-	  <Folder Include="Features\Appointments\ExpireReservation\" />
-	  <Folder Include="Features\Appointments\MarkAppointmentAsVisited\" />
-	  <Folder Include="Features\Appointments\GetAppointments\" />
-	  <Folder Include="Features\Appointments\RejectReservation\" />
-	</ItemGroup>
-
 </Project>

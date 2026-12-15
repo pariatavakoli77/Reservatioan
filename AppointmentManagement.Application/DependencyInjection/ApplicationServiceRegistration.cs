@@ -9,7 +9,7 @@ public static class ApplicationServiceRegistration
     public static IServiceCollection AddAppointmentManagementApplication(
         this IServiceCollection services)
     {
-        services.AddScoped<ReserveAppointmentHandler>();
+        services.AddScoped<ReserveAppointmentCommandHandler>();
         services.AddSingleton(TimeProvider.System);
 
         return services;

@@ -1,5 +1,4 @@
-﻿
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using AppointmentManagement.Application.Features.Appointments.ReserveAppointment;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,10 +10,10 @@ namespace ReservatioanWebApplication.Controllers;
 [Authorize]
 public sealed class AppointmentsController : ControllerBase
 {
-    private readonly ReserveAppointmentHandler _reserveAppointmentHandler;
+    private readonly ReserveAppointmentCommandHandler _reserveAppointmentHandler;
 
     public AppointmentsController(
-        ReserveAppointmentHandler reserveAppointmentHandler)
+        ReserveAppointmentCommandHandler reserveAppointmentHandler)
     {
         _reserveAppointmentHandler = reserveAppointmentHandler;
     }
@@ -46,49 +45,14 @@ public sealed class AppointmentsController : ControllerBase
             });
         }
 
-        var command = new ReserveAppointmentCommand
-        {
-            AppointmentId = request.AppointmentId,
-            PatientId = patientId,
-            RequestId = request.RequestId
-        };
+        // PaidAmount must come from a verified payment result.
+        // Do not accept it directly from the client.
 
-        var result = await _reserveAppointmentHandler.Handle(
-            command,
-            cancellationToken);
-
-        if (result.Succeeded)
-        {
-            return Ok(result);
-        }
-
-        return result.ErrorCode switch
-        {
-            "AppointmentNotFound" =>
-                NotFound(result),
-
-            "AppointmentNotAvailable" or
-            "ReservationConflict" =>
-                Conflict(result),
-
-            "PatientHasOverlappingAppointment" =>
-                Conflict(result),
-
-            "AppointmentTimeExpired" =>
-                UnprocessableEntity(result),
-
-            "PaymentFailed" =>
-                StatusCode(402, result),
-
-            "InvalidPaymentResult" or
-            "ReservationFailed" =>
-                StatusCode(500, result),
-
-            "InvalidRequest" =>
-                BadRequest(result),
-
-            _ =>
-                StatusCode(500, result)
-        };
+        return StatusCode(
+            StatusCodes.Status501NotImplemented,
+            new
+            {
+                Message = "Payment verification has not been integrated yet."
+            });
     }
 }
