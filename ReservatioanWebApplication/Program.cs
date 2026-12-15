@@ -1,50 +1,57 @@
-using Asp.Versioning;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
-using MyApplication ;
-using MyInfrastructure;
-using ReservatioanWebApplication.Data;
-using ReservatioanWebApplication.MyApplication.Interfaces;
-using ReservatioanWebApplication.MyInfrastructure.Services;
+
+using DoctorManagement.Application;
+using DoctorManagement.Infrastructure.DependencyInjection;
+using IdentityAccessManagement.Infrastructure;
 using Reservatioan.MySharedPresentation.PresentationLayerExtentions;
+using AppointmentManagement.Application.DependencyInjection;
+using AppointmentManagement.Infrastructure.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+var corsPolicyName = "_myAllowSpecificOrigins";
 
 builder.Services.AddControllers();
-string connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
-            throw new InvalidOperationException("Connection string not found");
-builder.Services
-    .AddApplication()
-    .AddVersioning()
-    .AddInfrastructure(connectionString)
-    .AddCors();
-    
-
-//builder.Services.AddCors();
-builder.Services.AddCorsPolicy(MyAllowSpecificOrigins);
-
-
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+var connectionString =
+    builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "Connection string not found");
+
+builder.Services
+    .AddApplication()
+    .AddVersioning();
+
+builder.Services.AddAppointmentManagementApplication();
+
+builder.Services.AddAppointmentManagementInfrastructure(
+    builder.Configuration);
+
+builder.Services.AddDoctorManagementInfrastructure(
+    connectionString);
+
+builder.Services.AddIdentityAccessInfrastructure(
+    connectionString);
+
+builder.Services.AddCorsPolicy(corsPolicyName);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.MapHealthChecks("/healthz");
 app.UseHttpsRedirection();
-app.UseCors(MyAllowSpecificOrigins);
+
+app.UseCors(corsPolicyName);
+
+app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapHealthChecks("/healthz");
 app.MapControllers();
+
 app.Run();
