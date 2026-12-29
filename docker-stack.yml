@@ -1,0 +1,50 @@
+
+version: "3.8"
+
+services:
+  database:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
+    ports:
+      - target: 1433
+        published: 14330
+        protocol: tcp
+        mode: ingress
+    volumes:
+      - reservation_sql_data:/var/opt/mssql
+    networks:
+      - reservation_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+  api:
+    image: reservatioan-api:1.0
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Server=database,1433;Database=ReservationDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+    ports:
+      - target: 8080
+        published: 8080
+        protocol: tcp
+        mode: ingress
+    networks:
+      - reservation_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+networks:
+  reservation_net:
+    driver: overlay
+
+volumes:
+  reservation_sql_data:
+    external: true
+    name: reservatioan_reservation_sql_data

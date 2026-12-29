@@ -1,0 +1,659 @@
+﻿
+========== IdentityAccessManagement.Domain\Entities\OtpChallenge.cs ==========
+
+
+using IdentityAccessManagement.Domain.Enums;
+using IdentityAccessManagement.Domain.ValueObjects;
+
+namespace IdentityAccessManagement.Domain.Entities;
+
+public class OtpChallenge
+{
+    public Guid Id { get; private set; }
+
+    public PhoneNumber PhoneNumber { get; private set; } = null!;
+
+    public OtpPurpose Purpose { get; private set; }
+
+    public string CodeHash { get; private set; } = null!;
+
+    public OtpStatus Status { get; private set; }
+
+    public DateTime CreatedAtUtc { get; private set; }
+
+    public DateTime ExpiresAtUtc { get; private set; }
+
+    public DateTime? VerifiedAtUtc { get; private set; }
+
+    public int FailedAttempts { get; private set; }
+
+    public int MaxAttempts { get; private set; }
+
+    private OtpChallenge()
+    {
+        // For EF Core
+    }
+
+    public OtpChallenge(
+        PhoneNumber phoneNumber,
+        OtpPurpose purpose,
+        string codeHash,
+        DateTime createdAtUtc,
+        TimeSpan validityDuration,
+        int maxAttempts = 5)
+    {
+        if (phoneNumber is null)
+            throw new ArgumentNullException(nameof(phoneNumber));
+
+        if (string.IsNullOrWhiteSpace(codeHash))
+            throw new ArgumentException("Code hash is required.");
+
+        if (validityDuration <= TimeSpan.Zero)
+            throw new ArgumentException("Validity duration must be positive.");
+
+        if (maxAttempts <= 0)
+            throw new ArgumentException("Max attempts must be positive.");
+
+        Id = Guid.NewGuid();
+
+        PhoneNumber = phoneNumber;
+        Purpose = purpose;
+        CodeHash = codeHash;
+
+        CreatedAtUtc = DateTime.SpecifyKind(
+            createdAtUtc,
+            DateTimeKind.Utc);
+
+        ExpiresAtUtc = CreatedAtUtc.Add(validityDuration);
+
+        MaxAttempts = maxAttempts;
+        FailedAttempts = 0;
+
+        Status = OtpStatus.Pending;
+    }
+
+    public bool IsExpired(DateTime nowUtc)
+    {
+        return nowUtc >= ExpiresAtUtc;
+    }
+
+    public void MarkAsVerified(DateTime nowUtc)
+    {
+        if (Status != OtpStatus.Pending)
+            throw new InvalidOperationException(
+                "OTP challenge is not pending.");
+
+        if (IsExpired(nowUtc))
+        {
+            Status = OtpStatus.Expired;
+
+            throw new InvalidOperationException(
+                "OTP challenge has expired.");
+        }
+
+        if (FailedAttempts >= MaxAttempts)
+            throw new InvalidOperationException(
+                "Maximum verification attempts exceeded.");
+
+        Status = OtpStatus.Verified;
+
+        VerifiedAtUtc = DateTime.SpecifyKind(
+            nowUtc,
+            DateTimeKind.Utc);
+    }
+
+    public void RegisterFailedAttempt(DateTime nowUtc)
+    {
+        if (Status != OtpStatus.Pending)
+            throw new InvalidOperationException(
+                "OTP challenge is not pending.");
+
+        if (IsExpired(nowUtc))
+        {
+            Status = OtpStatus.Expired;
+            return;
+        }
+
+        FailedAttempts++;
+
+        if (FailedAttempts >= MaxAttempts)
+            Status = OtpStatus.Failed;
+    }
+}
+
+========== IdentityAccessManagement.Domain\Enums\IdentityAccessManagement.cs ==========
+
+namespace IdentityAccessManagement.Domain.Enums;
+
+public enum UserAccountStatus
+{
+    Active = 1,
+    Suspended = 2
+}
+
+========== IdentityAccessManagement.Domain\Enums\OtpPurpose.cs ==========
+
+
+namespace IdentityAccessManagement.Domain.Enums;
+
+public enum OtpPurpose
+{
+    Login = 1,
+    VerifyPhoneNumber = 2
+}
+
+========== IdentityAccessManagement.Domain\Enums\OtpStatus.cs ==========
+
+
+namespace IdentityAccessManagement.Domain.Enums;
+
+public enum OtpStatus
+{
+    Pending = 1,
+    Verified = 2,
+    Expired = 3,
+    Failed = 4
+}
+
+========== IdentityAccessManagement.Domain\ValueObjects\PhoneNumber.cs ==========
+
+
+namespace IdentityAccessManagement.Domain.ValueObjects;
+
+public sealed record PhoneNumber
+{
+    public string Value { get; }
+
+    public PhoneNumber(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException("Phone number is required.");
+
+        value = value.Trim();
+
+        if (!System.Text.RegularExpressions.Regex.IsMatch(
+                value,
+                @"^\+?[1-9]\d{7,14}$"))
+        {
+            throw new ArgumentException("Phone number is invalid.");
+        }
+
+        Value = value;
+    }
+
+    public override string ToString() => Value;
+}
+
+========== IdentityAccessManagement.Application\DependencyInjection.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Application
+{
+    internal class DependencyInjection
+    {
+    }
+}
+
+========== IdentityAccessManagement.Application\Features\Authentication\RequestOtp\RequestOtpCommand.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Application.Features.Authentication.RequestOtp
+{
+    internal class RequestOtpCommand
+    {
+    }
+}
+
+========== IdentityAccessManagement.Application\Features\Authentication\RequestOtp\RequestOtpCommandHandler.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Application.Features.Authentication.RequestOtp
+{
+    internal class RequestOtpCommandHandler
+    {
+    }
+}
+
+========== IdentityAccessManagement.Application\Features\Authentication\VerifyOtp\VerifyOtpCommand.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Application.Features.Authentication.VerifyOtp
+{
+    internal class VerifyOtpCommand
+    {
+    }
+}
+
+========== IdentityAccessManagement.Application\Features\Authentication\VerifyOtp\VerifyOtpCommandHandler.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Application.Features.Authentication.VerifyOtp
+{
+    internal class VerifyOtpCommandHandler
+    {
+    }
+}
+
+========== IdentityAccessManagement.Infrastructure\Identity\ApplicationUser.cs ==========
+
+using IdentityAccessManagement.Domain.Enums;
+using Microsoft.AspNetCore.Identity;
+
+namespace IdentityAccessManagement.Infrastructure.Identity;
+
+public class ApplicationUser : IdentityUser<Guid>
+{
+    public string FirstName { get; set; } = null!;
+    public string LastName { get; set; } = null!;
+    public string NationalCode { get; set; } = null!;
+    public DateOnly? BirthDate { get; set; }
+    public UserAccountStatus AccountStatus { get; set; }
+        = UserAccountStatus.Active;
+}
+
+========== IdentityAccessManagement.Infrastructure\Identity\ApplicationRole.cs ==========
+
+using Microsoft.AspNetCore.Identity;
+
+namespace IdentityAccessManagement.Infrastructure.Identity;
+
+public class ApplicationRole : IdentityRole<Guid>
+{
+    public ApplicationRole()
+    {
+    }
+
+    public ApplicationRole(string roleName)
+        : base(roleName)
+    {
+    }
+}
+
+========== IdentityAccessManagement.Infrastructure\Identity\ApplicationRoles.cs ==========
+
+namespace IdentityAccessManagement.Infrastructure.Identity;
+
+public static class ApplicationRoles
+{
+    public const string Patient = "Patient";
+    public const string Doctor = "Doctor";
+    public const string Admin = "Admin";
+}
+
+========== IdentityAccessManagement.Infrastructure\Persistence\IdentityAccessDbContext.cs ==========
+
+using IdentityAccessManagement.Domain.Entities;
+using IdentityAccessManagement.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace IdentityAccessManagement.Infrastructure.Persistence;
+
+public class IdentityAccessDbContext
+    : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
+{
+    public IdentityAccessDbContext(
+        DbContextOptions<IdentityAccessDbContext> options)
+        : base(options)
+    {
+    }
+
+    public DbSet<OtpChallenge> OtpChallenges => Set<OtpChallenge>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.Entity<ApplicationUser>(entity =>
+        {
+            entity.Property(x => x.FirstName)
+                .HasMaxLength(100);
+
+            entity.Property(x => x.LastName)
+                .HasMaxLength(100);
+
+            entity.Property(x => x.NationalCode)
+                .HasMaxLength(20);
+
+            entity.HasIndex(x => x.NationalCode)
+                .IsUnique()
+                .HasFilter("[NationalCode] IS NOT NULL");
+
+            entity.HasIndex(x => x.PhoneNumber)
+                .IsUnique()
+                .HasFilter("[PhoneNumber] IS NOT NULL");
+        });
+
+        builder.Entity<OtpChallenge>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.PhoneNumber)
+                .HasConversion(
+                    phone => phone.Value,
+                    value => new IdentityAccessManagement.Domain.ValueObjects.PhoneNumber(value))
+                .HasMaxLength(20)
+                .IsRequired();
+
+            entity.Property(x => x.CodeHash)
+                .HasMaxLength(500)
+                .IsRequired();
+
+            entity.Property(x => x.Purpose)
+                .IsRequired();
+
+            entity.Property(x => x.Status)
+                .IsRequired();
+
+            entity.HasIndex(x => new
+            {
+                x.PhoneNumber,
+                x.Purpose,
+                x.Status,
+                x.CreatedAtUtc
+            });
+        });
+    }
+}
+
+========== IdentityAccessManagement.Infrastructure\Persistence\Configurations.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Infrastructure.Persistence
+{
+    internal class Configurations
+    {
+    }
+}
+
+========== IdentityAccessManagement.Infrastructure\Services\UserRoleChecker.cs ==========
+
+
+using IdentityAccessManagement.Application.Interfaces;
+using IdentityAccessManagement.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+
+namespace IdentityAccessManagement.Infrastructure.Services;
+
+public sealed class UserRoleChecker : IUserRoleChecker
+{
+    private readonly UserManager<ApplicationUser> _userManager;
+
+    public UserRoleChecker(
+        UserManager<ApplicationUser> userManager)
+    {
+        _userManager = userManager;
+    }
+
+    public async Task<bool> IsInRoleAsync(
+        Guid userId,
+        string role,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+
+        if (user is null)
+            return false;
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        return await _userManager.IsInRoleAsync(user, role);
+    }
+}
+
+========== IdentityAccessManagement.Infrastructure\DependencyInjection.cs ==========
+
+using IdentityAccessManagement.Application.Interfaces;
+using IdentityAccessManagement.Infrastructure.Identity;
+using IdentityAccessManagement.Infrastructure.Persistence;
+using IdentityAccessManagement.Infrastructure.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace IdentityAccessManagement.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddIdentityAccessInfrastructure(
+        this IServiceCollection services,
+        string connectionString)
+    {
+        services.AddDbContext<IdentityAccessDbContext>(options =>
+        {
+            options.UseSqlServer(
+                connectionString,
+                sqlOptions =>
+                {
+                    sqlOptions.MigrationsHistoryTable(
+                        "__EFMigrationsHistory_Identity");
+                });
+        });
+
+        services
+            .AddIdentityCore<ApplicationUser>(options =>
+            {
+                options.User.RequireUniqueEmail = false;
+
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = false;
+
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan =
+                    TimeSpan.FromMinutes(15);
+            })
+            .AddRoles<ApplicationRole>()
+            .AddEntityFrameworkStores<IdentityAccessDbContext>();
+
+        services.AddScoped<IUserRoleChecker, UserRoleChecker>();
+
+        return services;
+    }
+}
+
+========== IdentityAccessManagement.Application\Interfaces\IAccessTokenService.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Application.Interfaces
+{
+    internal class IAccessTokenService
+    {
+    }
+}
+
+========== IdentityAccessManagement.Application\Interfaces\IOtpChallengeRepository.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Application.Interfaces
+{
+    internal class IOtpChallengeRepository
+    {
+    }
+}
+
+========== IdentityAccessManagement.Application\Interfaces\IOtpCodeGenerator.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Application.Interfaces
+{
+    internal class IOtpCodeGenerator
+    {
+    }
+}
+
+========== IdentityAccessManagement.Application\Interfaces\IOtpDeliveryService.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Application.Interfaces
+{
+    internal class IOtpDeliveryService
+    {
+    }
+}
+
+========== IdentityAccessManagement.Application\Interfaces\IOtpHasher.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Application.Interfaces
+{
+    internal class IOtpHasher
+    {
+    }
+}
+
+========== IdentityAccessManagement.Application\Interfaces\IUserAccountService.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Application.Interfaces
+{
+    internal class IUserAccountService
+    {
+    }
+}
+
+========== IdentityAccessManagement.Application\Interfaces\IUserRoleChecker.cs ==========
+
+
+namespace IdentityAccessManagement.Application.Interfaces;
+
+public interface IUserRoleChecker
+{
+    Task<bool> IsInRoleAsync(
+        Guid userId,
+        string role,
+        CancellationToken cancellationToken = default);
+}
+
+========== IdentityAccessManagement.Application\Models\ApplicationResult.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Application.Models
+{
+    internal class ApplicationResult
+    {
+    }
+}
+
+========== IdentityAccessManagement.Application\Models\UserAccountInfo.cs ==========
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IdentityAccessManagement.Application.Models
+{
+    internal class UserAccountInfo
+    {
+    }
+}
+
+========== IdentityAccessManagement.Application\IdentityAccessManagement.Application.csproj ==========
+
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.33" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.33">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.33" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IdentityAccessManagement.Domain\IdentityAccessManagement.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
+
+========== IdentityAccessManagement.Infrastructure\IdentityAccessManagement.Infrastructure.csproj ==========
+
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IdentityAccessManagement.Application\IdentityAccessManagement.Application.csproj" />
+  </ItemGroup>
+
+</Project>
